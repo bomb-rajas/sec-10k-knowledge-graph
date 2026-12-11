@@ -2,6 +2,8 @@
 
 `benchmark.json`: 29 questions (Q01-Q29) over Tech, Banks & Payments, Consumer & Retail and Healthcare filers: 10 single_fact, 10 multi_hop, 9 cross_filing (3 are unanswerable by design). Every item is `verified: false`: gold was AI-drafted and AI-reviewed, not yet checked by hand.
 
+Two more sets use the same schema: `heldout.json` (H01-H15, used to guide fixes, so dev) and `fresh.json` (F01-F15, written after all fixes and never tuned on, the unseen test set). How each was written: `heldout_README.md`, `fresh_README.md`.
+
 How gold was made
 - Read only from `data/parsed/{TICKER}.json` page text (1-based keys) and the statement tables printed there. Gold was not taken from `data/facts`, `data/entities`, `graph/` or any system output.
 - Each figure is quoted in `evidence` as `{page, doc, key, quote}` (`doc` = `data/pdfs/{TICKER}.pdf`, the filing the page belongs to). `key` is the number or phrase that must appear on that page. `acceptable_pages` lists other pages that print the same figure.

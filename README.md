@@ -13,7 +13,7 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env        # optional: GROQ_API_KEY, GEMINI_API_KEY (only needed to rebuild entities)
 .venv/bin/python -m src.query "What was Apple's total net sales in fiscal 2026?"
 .venv/bin/python -m src.evaluate     # reproduces the results below from graph/kg.json, no keys
-.venv/bin/python -m pytest -q        # 266 tests
+.venv/bin/python -m pytest -q        # 273 tests
 ```
 
 ## Run it step by step
@@ -51,10 +51,12 @@ for _, fact, e in G.out_edges("AAPL", data=True):       # Company -HAS_FACT-> Fa
 PY
 ```
 
-**4. Score the benchmark** (29 questions, writes `report/metrics.json` and `report/per_question.csv`):
+**4. Score the benchmarks** (writes `metrics.json` and `per_question.csv`):
 
 ```bash
-.venv/bin/python -m src.evaluate
+.venv/bin/python -m src.evaluate                                                  # main Q01-Q29 -> report/
+.venv/bin/python -m src.evaluate --bench fresh.json --out report/fresh_final      # unseen F01-F15
+.venv/bin/python -m src.evaluate --bench heldout.json --out report/heldout_final  # held-out H01-H15
 ```
 
 ## Pipeline
@@ -78,32 +80,39 @@ Plus `python scripts/render_kg.py` to regenerate the explorer.
 | `data` | `pdfs` (gitignored), `parsed` text, `facts` (numbers read from PDF tables), `entities` (people, auditor, HQ, segments extracted by LLM from text and grounded), `xbrl` (gitignored) |
 | `graph` | `kg.json`, the built graph |
 | `src` | pipeline, planner, query |
-| `benchmark` | `benchmark.json` (29 questions with gold), `gold_review.md` |
-| `report` | `metrics.json`, `per_question.csv` |
+| `benchmark` | `benchmark.json` (Q01-Q29), `fresh.json` (F01-F15, unseen), `heldout.json` (H01-H15), `gold_review.md` |
+| `report` | `metrics.json`, `per_question.csv` for the main set; `fresh_final/`, `heldout_final/` for current scores; `fresh/`, `heldout_baseline/`, `heldout_after/` frozen from the original runs |
 | `results` | `results.pdf` |
 | `kg-visualization` | explorer and graph images |
 | `scripts`, `tests` | report/render helpers, pytest suite |
 
 ## Results
 
-29 questions, `report/metrics.json`: **27 correct of 28 scored** (1 has no checkable gold).
+Three question sets, all with gold written from PDF page text (not from the graph). Two of them guided fixes, so only the unseen set measures how well the system handles new questions.
 
-| | n | correct | accuracy (scored) | accuracy (all 29) |
-|---|---|---|---|---|
-| Overall | 29 | 27/28 | 96.4% | 93.1% |
-| Single fact | 10 | 10/10 | 100% | 100% |
-| Multi-hop | 10 | 8/9 | 88.9% | 80.0% |
-| Cross-filing | 9 | 9/9 | 100% | 100% |
+| Set | Role | n | Correct | Accuracy | Precision | Recall |
+|---|---|---|---|---|---|---|
+| **Unseen F01-F15** (`fresh.json`) | **Test.** Written after all fixes, scored once, no code changed for it | 15 | **12/15** | **80.0%** | 1.00 | 0.97 |
+| Main Q01-Q29 (`benchmark.json`) | Dev. Failures were inspected and fixed | 29 | 27/29 | 93.1% (96.4% of 28 scored) | 1.00 | 1.00 |
+| Held-out H01-H15 (`heldout.json`) | Dev after use. 9/15 before fixes, 8/15 after the first round, 15/15 after fixes guided by its failures | 15 | 15/15 | 100% | 1.00 | 1.00 |
 
-Precision 1.00, recall 1.00. 3 of 3 expected abstentions were correct.
+By type:
 
-Honest note: questions were chosen after seeing the extractor's known gaps, so results are likely optimistic; n=29 is small (one question is 3.4 points). Gold is AI-drafted and AI-reviewed (`verified: false`); the author verifies it by hand.
+| | Unseen F01-F15 | Main Q01-Q29 |
+|---|---|---|
+| Single fact | 5/5 | 10/10 |
+| Multi-hop | 3/5 | 8/10 (8/9 scored) |
+| Cross-filing | 4/5 | 9/9 |
+
+Expected abstentions: 2 of 2 (unseen), 3 of 3 (main). The unseen score was 12/15 when first run on 23 Nov and is 12/15 on the current code (`report/fresh/`, `report/fresh_final/`).
+
+Honest note: Q01-Q29 were chosen after seeing the extractor's known gaps and used to guide fixes, so 93% is optimistic; 80% on the unseen set is the better estimate. The sets are small (one unseen question is 6.7 points). Gold is AI-drafted and AI-reviewed (`verified: false`); the author verifies it by hand.
 
 ## Known gaps
 
 - Metrics such as GrossProfit, R&D and OperatingIncome are missing for companies that do not report them as a line item.
-- Multi-hop questions are the weakest type (80% over all; the miss is Q13, segment values are not stored).
-- Fiscal-year labels can shift for retailers with 52/53-week years.
+- Multi-hop questions are the weakest type: Q13 (segment values are not stored) and unseen F09 (the planner cannot add two different metrics, so Meta capex plus R&D returns capex only).
+- Fiscal-year labels can shift for retailers with 52/53-week years: unseen F10 and F11 (Home Depot, Target) return the neighbouring year's value.
 - Only the latest 10-K per company, so no long time series.
 
 ## XBRL (validation only)

@@ -96,7 +96,9 @@ chart_c = svg(fig)
 def tr(name, d, ab=True):
     abst = f"{d['abstain_correct']}/{d['abstain_expected']}"
     return f"<tr><td>{name}</td><td>{d['n']}</td><td>{d['scored']}</td><td>{d['correct']}</td><td>{d['accuracy']:.1%}</td><td>{d['precision']:.3f}</td><td>{d['recall']:.3f}</td><td>{abst}</td></tr>"
-table = tr("Overall", o) + "".join(tr(t, m["per_type"][t]) for t in names)
+fresh = json.load(open(R / "report/fresh_final/metrics.json"))
+table = tr("Overall", o) + "".join(tr(t, m["per_type"][t]) for t in names) + tr("<b style='white-space:nowrap'>Unseen F01&ndash;F15</b>", fresh["overall"])
+fpt = ", ".join(f"{t.replace('_', ' ')} {fresh['per_type'][t]['correct']}/{fresh['per_type'][t]['n']}" for t in names)
 
 def short(n): return re.sub(r",? (Inc\.?|Corp\.?|Corporation|Group Inc\.|Company)$", "", n).replace(" Inc.", "")
 sectors = list(dict.fromkeys(c["sector"] for c in companies))
@@ -116,10 +118,10 @@ table{{border-collapse:collapse;margin:3px 0;font-size:9pt}}td,th{{border:1px so
 .grid{{display:flex;gap:6px}}.co{{font-size:7.4pt;margin:2px 0;flex:1}}.co td,.co th{{padding:0 3px;text-align:left;border:0;border-bottom:.5px solid #ddd}}.co th{{background:none;border-bottom:1px solid #999;color:{ACC}}}
 .pipe{{color:{ACC};font-size:8pt}}b.a{{color:{ACC}}}</style></head><body>
 <h1>Financial Knowledge Graph QA: Results</h1>
-<p class="s">40 companies, latest 10-K each, answered by graph traversal; {o['n']}-question benchmark. Gold is AI-drafted and AI-reviewed, pending hand verification by the author.</p>
+<p class="s">40 companies, latest 10-K each, answered by graph traversal; {o['n']}-question dev benchmark plus a 15-question unseen test set. Gold is AI-drafted and AI-reviewed, pending hand verification by the author.</p>
 <h2>Results</h2>
 <div class="row"><div><table><tr><th>Slice</th><th>n</th><th>Scored</th><th>Correct</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>Abstained (correct/expected)</th></tr>{table}</table>{extra}</div><div style="flex:none;width:330px">{chart1}</div></div>
-<p class="s">Accuracy is correct/scored; over all {o['n']} it is {o['correct']}/{o['n']} = {o['accuracy_over_all']:.1%}. Q15 is unscored (no checkable gold). Questions were chosen after seeing the extractor's known gaps, so results are likely optimistic.</p>
+<p class="s">Accuracy is correct/scored ({o['correct']}/{o['n']} = {o['accuracy_over_all']:.1%} over all; Q15 unscored). Q01&ndash;Q29 guided fixes (dev), so they are optimistic. <b>F01&ndash;F15</b>, written after all fixes and never tuned on, is the better estimate ({fpt}). Held-out H01&ndash;H15: 9/15 before fixes, 15/15 after (dev).</p>
 <h2>Methodology</h2>
 <p class="pipe">10-K HTML &rarr; Chrome PDF &rarr; pdfplumber facts &rarr; XBRL check &rarr; NetworkX graph &rarr; rule planner (LLM fallback) &rarr; cited answer or abstain</p>
 <ul>
@@ -136,8 +138,8 @@ table{{border-collapse:collapse;margin:3px 0;font-size:9pt}}td,th{{border:1px so
 <ul>
 <li><b>Dimensional (segment) facts.</b> The graph keeps segment names but not their values, so a question that must rank segments has nothing to compare and falls back to listing them. Example: <b>Q13</b>, largest Apple geographic segment, lists all five names instead of Americas ($198,083M).</li>
 <li><b>Entity coverage.</b> The LLM reads only the pages the locator finds, and an entity is kept only if its text matches the page exactly, so formatting differences ("Atlanta,Georgia") are rejected. Result: auditor for {aud}/40, headquarters {hq}/40, executives missing for {40 - execs} companies. Example: asking who audits Bank of America abstains; <b>Q15</b> is unscored because its entity gold could not be checked.</li>
-<li><b>Fiscal-year labelling.</b> A fact's year is the year its period ends, but retailers with 52/53-week or January year-ends name the year differently, so "fiscal 2025" returns the neighbouring column. Example (found outside the benchmark): Home Depot and Target operating margin and cash flow.</li>
-<li><b>Multi-metric arithmetic.</b> The planner derives margins and growth from one metric but cannot add two different metrics. Example (outside the benchmark): Meta capex plus R&amp;D returns capex only.</li>
+<li><b>Fiscal-year labelling.</b> A fact's year is the year its period ends, but retailers with 52/53-week or January year-ends name the year differently, so "fiscal 2025" returns the neighbouring column. Example (unseen <b>F10</b>, <b>F11</b>): Home Depot and Target operating margin and cash flow.</li>
+<li><b>Multi-metric arithmetic.</b> The planner derives margins and growth from one metric but cannot add two different metrics. Example (unseen <b>F09</b>): Meta capex plus R&amp;D returns capex only.</li>
 <li><b>Absent line items.</b> GrossProfit, R&amp;D and OperatingIncome exist only for companies that print them, so those questions abstain by design (Q10 Visa R&amp;D and Q20 JPM gross profit test this and abstain correctly).</li>
 <li><b>Validation coverage.</b> XBRL cannot check every fact: 67 facts have no XBRL counterpart (22 are derived TotalLiabilities), so they are admitted unvalidated.</li>
 <li><b>Provenance.</b> Entity extraction mixed two LLM providers (Groq, Gemini) and the provider is not stored per entity.</li>

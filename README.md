@@ -1,8 +1,8 @@
-# GenLoop: 10-K knowledge-graph QA
+# 10-K Knowledge Graph QA
 
-Builds a knowledge graph from the latest 10-K of 40 US public companies (4 sectors x 10) and answers questions by traversing the graph, not by vector search. Every answer cites its document and PDF page, or abstains when the fact is not in the graph. Repo: https://github.com/bomb-rajas/genloop-10k-knowledge-graph
+Builds a knowledge graph from the latest 10-K of 40 US public companies (4 sectors x 10) and answers questions by traversing the graph, not by vector search. Every answer cites its document and PDF page, or abstains when the fact is not in the graph. Repo: https://github.com/bomb-rajas/sec-10k-knowledge-graph
 
-![GenLoop knowledge graph](kg-visualization/genloop-kg.png)
+![10-K knowledge graph](kg-visualization/kg-explorer.png)
 
 *Sectors, companies, facts and entities. [Open the interactive explorer](kg-visualization/explorer.html) (single file, works offline).*
 
@@ -21,7 +21,7 @@ cp .env.example .env        # optional: GROQ_API_KEY, GEMINI_API_KEY (only neede
 **1. Set up** (the built graph `graph/kg.json` is already in the repo; no keys, downloads or build step needed):
 
 ```bash
-git clone https://github.com/bomb-rajas/genloop-10k-knowledge-graph.git && cd genloop-10k-knowledge-graph
+git clone https://github.com/bomb-rajas/sec-10k-knowledge-graph.git && cd sec-10k-knowledge-graph
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 

@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## 1. Intro map
-- Genloop SEC 10-K knowledge-graph QA: a fact graph built from the latest 10-K of 40 companies (4 sectors x 10), queried by graph traversal; every answer cites doc and page.
+- SEC 10-K knowledge-graph QA: a fact graph built from the latest 10-K of 40 companies (4 sectors x 10), queried by graph traversal; every answer cites doc and page.
 - Pipeline: download -> parse -> extract -> validate (XBRL gate, never a value source) -> graph -> planner/query -> evaluate.
 - Rules: never edit a gold answer/value/page in benchmark/; no commits unless asked; quote SEC_USER_AGENT in .env (has spaces); never git-add .env.
 - Decision ids like D-057 in code comments are historical; the log itself is gone.

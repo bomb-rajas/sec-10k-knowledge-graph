@@ -107,7 +107,7 @@ for s in sectors:
         f"<tr><td><b>{c['ticker']}</b></td><td>{short(c['name'])}</td><td>{filings[c['ticker']]['report_date']}</td></tr>" for c in cs) + "</table>"
 
 q = lambda i: by[i]
-html = f"""<!doctype html><html><head><meta charset="utf-8"><title>GenLoop Results</title><style>
+html = f"""<!doctype html><html><head><meta charset="utf-8"><title>10-K Knowledge Graph QA Results</title><style>
 @page{{size:A4;margin:11mm}}body{{font:9.6pt/1.35 Helvetica,Arial,sans-serif;color:#111;margin:0}}
 h1{{font-size:15pt;margin:0 0 2px}}h2{{font-size:10.5pt;margin:8px 0 2px;border-bottom:1px solid #999}}
 p,ul{{margin:2px 0}}ul{{padding-left:15px}}li{{margin:1px 0}}
@@ -115,7 +115,7 @@ table{{border-collapse:collapse;margin:3px 0;font-size:9pt}}td,th{{border:1px so
 .s{{color:#555;font-size:8pt}}.row{{display:flex;gap:14px;align-items:flex-start}}svg{{max-width:100%;height:auto}}
 .grid{{display:flex;gap:6px}}.co{{font-size:7.4pt;margin:2px 0;flex:1}}.co td,.co th{{padding:0 3px;text-align:left;border:0;border-bottom:.5px solid #ddd}}.co th{{background:none;border-bottom:1px solid #999;color:{ACC}}}
 .pipe{{color:{ACC};font-size:8pt}}b.a{{color:{ACC}}}</style></head><body>
-<h1>GenLoop: Financial Knowledge Graph QA, Results</h1>
+<h1>Financial Knowledge Graph QA: Results</h1>
 <p class="s">40 companies, latest 10-K each, answered by graph traversal; {o['n']}-question benchmark. Gold is AI-drafted and AI-reviewed, pending hand verification by the author.</p>
 <h2>Results</h2>
 <div class="row"><div><table><tr><th>Slice</th><th>n</th><th>Scored</th><th>Correct</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>Abstained (correct/expected)</th></tr>{table}</table>{extra}</div><div style="flex:none;width:330px">{chart1}</div></div>

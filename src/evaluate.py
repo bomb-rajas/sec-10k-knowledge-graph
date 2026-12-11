@@ -239,10 +239,15 @@ def write(report, out_dir=REPORT_DIR):
 
 
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bench", default="benchmark.json", help="file in benchmark/ (benchmark.json, heldout.json, fresh.json)")
+    ap.add_argument("--out", default=str(REPORT_DIR), help="output dir (default report/)")
+    a = ap.parse_args()
     G = g.load_graph()
-    items = json.loads((BENCHMARK_DIR / "benchmark.json").read_text(encoding="utf-8"))["items"]
+    items = json.loads((BENCHMARK_DIR / a.bench).read_text(encoding="utf-8"))["items"]
     report = build_report(run(items, G))
-    write(report)
+    write(report, a.out)
     print(table(report))
 
 
